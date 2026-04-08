@@ -1,0 +1,28 @@
+{
+  "entities": {
+    "UserPreference": {
+      "title": "UserPreference",
+      "description": "Stores neumorphic design preferences for a user.",
+      "type": "object",
+      "properties": {
+        "color": { "type": "string", "description": "Base hex color" },
+        "size": { "type": "number", "description": "Size in pixels" },
+        "radius": { "type": "number", "description": "Border radius in pixels" },
+        "distance": { "type": "number", "description": "Shadow distance" },
+        "intensity": { "type": "number", "description": "Shadow intensity" },
+        "blur": { "type": "number", "description": "Shadow blur" },
+        "shape": { "type": "string", "enum": ["flat", "concave", "convex", "pressed"] },
+        "direction": { "type": "string", "enum": ["top-left", "top-right", "bottom-left", "bottom-right"] },
+        "isCircle": { "type": "boolean", "description": "Whether the shape is a circle" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["color", "size", "radius", "distance", "intensity", "blur", "shape", "direction", "isCircle", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/userPreferences/{userId}": {
+      "schema": "UserPreference",
+      "description": "User-specific design preferences."
+    }
+  }
+}

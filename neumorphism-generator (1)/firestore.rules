@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: userPreferences
+    // Document ID: {userId}
+    // Fields:
+    //   - color: string (required)
+    //   - size: number (required)
+    //   - radius: number (required)
+    //   - distance: number (required)
+    //   - intensity: number (required)
+    //   - blur: number (required)
+    //   - shape: string (required, enum)
+    //   - direction: string (required, enum)
+    //   - isCircle: bool (required)
+    //   - updatedAt: timestamp (required)
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidPreference(data) {
+      return data.keys().hasAll(['color', 'size', 'radius', 'distance', 'intensity', 'blur', 'shape', 'direction', 'isCircle', 'updatedAt']) &&
+             data.color is string && data.color.matches('^#[0-9a-fA-F]{6}$') &&
+             data.size is number && data.size >= 0 && data.size <= 1000 &&
+             data.radius is number && data.radius >= 0 &&
+             data.distance is number &&
+             data.intensity is number &&
+             data.blur is number &&
+             data.shape in ['flat', 'concave', 'convex', 'pressed'] &&
+             data.direction in ['top-left', 'top-right', 'bottom-left', 'bottom-right'] &&
+             data.isCircle is bool &&
+             data.updatedAt is timestamp;
+    }
+
+    match /userPreferences/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidPreference(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+  }
+}
